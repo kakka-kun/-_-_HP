@@ -3,7 +3,7 @@
     "name": "マイクラ交流会 MODPACK",
     "repo": "OWNER/MODPACK_REPO",
     "description": "交流会に参加するために必要なMODをまとめたパックです。",
-    "loader": "Fabric",
+    "loader": "NeoForge 1.21.1",
     "assetPriority": [
       ".mrpack",
       ".zip",
@@ -13,9 +13,9 @@
   "mods": [
     {
       "name": "オリジナル企画MOD",
-      "repo": "OWNER/MOD_REPO",
+      "repo": "kakka-kun/namatsuri_connect_server",
       "description": "交流会オリジナル企画用のMODです。",
-      "loader": "Fabric",
+      "loader": "NeoForge 1.21.1",
       "assetPriority": [
         ".jar",
         ".zip"
@@ -25,9 +25,9 @@
   "clientMods": [
     {
       "name": "企画ビジュアルMOD",
-      "repo": "OWNER/CLIENT_MOD_REPO",
+      "repo": "kakka-kun/namatsuri_connect_client",
       "description": "交流会の見た目・演出を追加するクライアント用MODです。",
-      "loader": "Fabric",
+      "loader": "NeoForge 1.21.1",
       "assetPriority": [
         ".jar",
         ".zip"

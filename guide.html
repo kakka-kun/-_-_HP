@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使い方ガイド（参加者専用） | マイクラ交流会</title><meta name="theme-color" content="#16101f">
+<link rel="icon" href="assets/logo.jpg"><link rel="stylesheet" href="style.css?v=9"><script>
+  (function(d) {
+    var config = {
+      kitId: 'ndy2eri',
+      scriptTimeout: 3000,
+      async: true
+    },
+    h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";},config.scriptTimeout),tk=d.createElement("script"),f=false,s=d.getElementsByTagName("script")[0],a;h.className+=" wf-loading";tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!="complete"&&a!="loaded")return;f=true;clearTimeout(t);try{Typekit.load(config)}catch(e){}};s.parentNode.insertBefore(tk,s)
+  })(document);
+</script></head>
+<body data-page="guide">
+<div class="bg"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+<header id="hd"><div class="nav"><a class="brand" href="index.html"><img data-logo alt=""><b>マイクラ交流会</b></a><nav><a class="l" href="index.html">ホーム</a><a class="l" href="modpack.html">MODPACK</a><a class="l" href="mods.html">企画MOD(Server)</a><a class="l" href="clientmods.html">ビジュアルMOD(Client)</a><a class="l active" href="guide.html">使い方ガイド</a><a class="l" href="gallery.html">ギャラリー</a><a class="l" href="sns.html">参加者SNS</a><a class="l" href="terms.html">利用規約</a></nav></div></header>
+
+<main class="page">
+  <p class="eyebrow rise">PARTICIPANT GUIDE</p>
+  <h1 class="rise d1">参加者専用 使い方ガイド</h1>
+  <p class="note rise d2">交流会サーバーで参加者全員が使える便利機能・コマンド一覧です（権限不要）。コマンドや「コピー」ボタンを押すとそのままマイクラのチャット欄に貼り付けられます。</p>
+
+  <!-- まずは押さえたい3つのポイント -->
+  <div class="guide-grid">
+    <div class="guide-box reveal">
+      <span class="guide-num">POINT 01</span>
+      <h3>初参加＆モード選択</h3>
+      <p>初ログイン時はスタート地点（ランダムTP／主拠点）を選べます。閉じても <code>/event start-select</code> で再表示可能です。</p>
+      <p>配信・動画の撮影時は <code>/event mode</code> から「参加者モード／撮影モード」をいつでも切り替えられます。</p>
+    </div>
+    <div class="guide-box reveal d1">
+      <span class="guide-num">POINT 02</span>
+      <h3>共有拠点＆快適生活</h3>
+      <p><code>/home</code> を実行すると共有拠点の一覧UIが開き、クリックだけで各地へテレポートできます。</p>
+      <p>階段やハーフブロックに<strong>素手で右クリック</strong>すると座れます（<code>/event sit</code> でON/OFF切替）。</p>
+    </div>
+    <div class="guide-box reveal d2">
+      <span class="guide-num">POINT 03</span>
+      <h3>日本語チャット＆夜投票</h3>
+      <p>ローマ字入力の自動日本語変換（Google IME）に対応しています。<code>/ime</code> で個人ごとにON/OFF可能です。</p>
+      <p>夜や雷雨をスキップしたい時は <code>/sleepvote</code> でみんなに投票を呼びかけられます。</p>
+    </div>
+  </div>
+
+  <!-- プライベートチェスト解説 -->
+  <h2 class="reveal">プライベートチェスト（本人専用保護）</h2>
+  <div class="guide-box reveal" style="margin-bottom:42px">
+    <div class="craft-layout">
+      <div class="craft-bench" aria-label="2x2クラフトレシピ">
+        <div class="craft-2x2">
+          <div class="c-slot"><b>📦</b>木製チェスト<br><small>(バニラ/Quark)</small></div>
+          <div class="c-slot"><b>🔘</b>石のボタン<br><small>×1</small></div>
+          <div class="c-slot empty">—</div>
+          <div class="c-slot empty">—</div>
+        </div>
+        <span class="craft-arrow">➜</span>
+        <div class="c-slot result"><b>🔒</b>プライベート<br>チェスト</div>
+      </div>
+      <div>
+        <h3>作り方・保護ルール</h3>
+        <ul>
+          <li><strong>クラフトで作成</strong>：作業台またはインベントリの2×2クラフトで「木製チェスト（バニラ／Quark全種対応）×1 ＋ 石のボタン ×1」を組み合わせます。</li>
+          <li><strong>コマンドで変換</strong>：通常チェストを手持ちにして <code>/event pchest craft</code> を実行すると、木の見た目を維持したまま保護チェストに変換できます。</li>
+          <li><strong>設置上限は1人3枠まで</strong>：単体チェストで1枠、ラージチェストは<strong>2枠</strong>消費します。</li>
+          <li><strong>完全保護</strong>：本人以外の開封・破壊、爆発、Carry-Onでの持ち運びはすべて無効化されます。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマンド一覧（カテゴリ絞り込み＆検索＆コピー） -->
+  <h2 class="reveal">参加者向けコマンド一覧</h2>
+  <div class="guide-bar reveal">
+    <div class="g-tabs" role="tablist" aria-label="コマンドカテゴリ">
+      <button class="g-tab active" type="button" data-cat="all">すべて</button>
+      <button class="g-tab" type="button" data-cat="home">共有拠点・移動</button>
+      <button class="g-tab" type="button" data-cat="event">イベント・報酬・投票</button>
+      <button class="g-tab" type="button" data-cat="pchest">保護チェスト</button>
+      <button class="g-tab" type="button" data-cat="chat">日本語変換・生活</button>
+    </div>
+    <input id="guide-search" class="g-search" type="search" placeholder="キーワードで絞り込み（例：拠点、夜、チェスト、座る）">
+  </div>
+
+  <!-- 1. 共有拠点・移動 -->
+  <section class="cmd-sec guide-box reveal" data-cat="home">
+    <h3>共有拠点・移動</h3>
+    <div class="cmd-list">
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/home">/home</span>
+          <div class="cmd-desc">登録されている共有拠点一覧をチェストUIで開き、アイコンをクリックしてテレポートします。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/home">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/home create ">/home create &lt;拠点名&gt;</span>
+          <div class="cmd-desc">現在立っている位置を、みんなが使える共有拠点として新しく登録します。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/home create ">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/home tp ">/home tp &lt;拠点名&gt;</span>
+          <div class="cmd-desc">指定した名前の共有拠点へ直接テレポートします。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/home tp ">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/home delete ">/home delete &lt;拠点名&gt;</span>
+          <div class="cmd-desc">自分が作成した共有拠点を削除します。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/home delete ">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/event cp">/event cp</span>
+          <div class="cmd-desc">アスレチックで最後に通過した中間地点（チェックポイント）へ戻ります。</div>
+          <div class="cmd-note">※サーバー設定によりボス戦中のみ有効な場合があります。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/event cp">コピー</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. イベント参加・報酬・投票 -->
+  <section class="cmd-sec guide-box reveal" data-cat="event">
+    <h3>イベント参加・報酬・夜スキップ投票</h3>
+    <div class="cmd-list">
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/event mode">/event mode</span>
+          <div class="cmd-desc">参加モード（<strong>参加者モード</strong> ／ <strong>撮影モード</strong>）を選択するGUIを開きます。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/event mode">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/event mode status">/event mode status</span>
+          <div class="cmd-desc">現在自分がどの参加モードになっているかを確認します。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/event mode status">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/event start-select">/event start-select</span>
+          <div class="cmd-desc">初参加時のスタート地点選択メニュー（ランダムTP ／ 主拠点）を再表示します。</div>
+          <div class="cmd-note">※まだスタート地点を選択していない場合のみ使用できます。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/event start-select">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/event reward">/event reward</span>
+          <div class="cmd-desc">ボス討伐報酬の<strong>専用受け取りボックス</strong>を開きます。</div>
+          <div class="cmd-note">⚠ 中身をすべて受け取るとロックされ二度と開けません。インベントリを空けてから受け取ってください。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/event reward">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/event boss-leave">/event boss-leave</span>
+          <div class="cmd-desc">ボスイベント途中参加時の観戦モードを離脱し、通常参加を開始します。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/event boss-leave">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/sleepvote">/sleepvote</span>
+          <div class="cmd-desc">夜（または雷雨）スキップ投票を開始、または現在の投票状況を確認します。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/sleepvote">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/sleepvote yes">/sleepvote yes</span>
+          <span class="cmd-code" data-copy="/sleepvote no">/sleepvote no</span>
+          <div class="cmd-desc">実施中の夜スキップ投票に「賛成（朝にする：<code>yes</code>）」または「反対（夜のまま：<code>no</code>）」を投票します。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/sleepvote yes">yesをコピー</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. プライベートチェスト -->
+  <section class="cmd-sec guide-box reveal" data-cat="pchest">
+    <h3>プライベートチェスト（保護チェスト）</h3>
+    <div class="cmd-list">
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/event pchest status">/event pchest status</span>
+          <span class="cmd-code" data-copy="/event pchest">/event pchest</span>
+          <div class="cmd-desc">現在設置している保護チェストの枠数（上限3枠）・設置座標・手持ち所持数を確認します。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/event pchest status">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/event pchest craft">/event pchest craft</span>
+          <div class="cmd-desc">メインハンドに持っている通常チェスト（バニラ／Quark全種）1個を、見た目を保ったままプライベートチェストに変換します。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/event pchest craft">コピー</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 日本語変換・座る機能 -->
+  <section class="cmd-sec guide-box reveal" data-cat="chat">
+    <h3>日本語チャット変換（Google IME）・生活機能</h3>
+    <div class="cmd-list">
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/ime toggle">/ime toggle</span>
+          <span class="cmd-code" data-copy="/ime">/ime</span>
+          <div class="cmd-desc">チャット入力時のローマ字→日本語変換の個人ON／OFFを切り替えます。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/ime toggle">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/ime kanji">/ime kanji</span>
+          <div class="cmd-desc">日本語チャット変換の「漢字変換」の個人ON／OFFを切り替えます（ひらがなのみにしたい場合など）。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/ime kanji">コピー</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-main">
+          <span class="cmd-code" data-copy="/event sit toggle">/event sit [on|off|toggle]</span>
+          <div class="cmd-desc">階段・ハーフブロックを素手で右クリックしたときに座る機能の個人ON／OFFを切り替えます。</div>
+        </div>
+        <button class="copy-btn" type="button" data-copy="/event sit toggle">コピー</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><a href="terms.html">利用規約・免責事項</a><br>© マイクラ交流会 ／ Minecraft非公式・Mojang/Microsoftとは関係ありません</footer>
+<script src="config.js"></script><script src="app.js?v=9"></script>
+</body></html>

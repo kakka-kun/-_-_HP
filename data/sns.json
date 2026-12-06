@@ -2,11 +2,17 @@
   "members": [
     {
       "name": "なまつり",
-      "note": "主催者",
+      "note": "主催者/運営",
       "icon": "assets/logo.jpg",
       "links": [
-        { "type": "youtube", "url": "https://www.youtube.com/" },
-        { "type": "x", "url": "https://x.com/" }
+        {
+          "type": "youtube",
+          "url": "https://www.youtube.com/"
+        },
+        {
+          "type": "x",
+          "url": "https://x.com/"
+        }
       ]
     }
   ]

@@ -1,2 +1,16 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Image formats (prevent line-ending corruption)
+*.webp binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.avif binary
+*.apng binary
+*.jfif binary
+*.bmp binary
+*.ico binary
+*.tif binary
+*.tiff binary

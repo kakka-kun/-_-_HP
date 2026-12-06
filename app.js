@@ -36,6 +36,105 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
   const esc = (t) =>
     String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  // ===== 0. 画像拡張子の自動判別・フォールバック機構 =====
+  // 拡張子省略時や拡張子変更時でも webp / png / jpg / jpeg / gif / avif / svg / bmp 等を自動解決
+  const IMG_EXTS = [
+    ".webp", ".png", ".jpg", ".jpeg", ".gif", ".avif", ".svg", ".apng", ".jfif", ".bmp", ".ico", ".tif", ".tiff",
+    ".WEBP", ".PNG", ".JPG", ".JPEG", ".GIF", ".AVIF", ".SVG", ".BMP"
+  ];
+  const resolvedImgCache = new Map();
+
+  function normalizeImgPath(raw, defaultDir = "") {
+    let s = String(raw ?? "").trim().replace(/\\/g, "/");
+    if (!s) return "";
+    if (/^(https?:|data:|blob:|\/)/i.test(s)) return s;
+    if (defaultDir && !s.includes("/")) s = `${defaultDir.replace(/\/$/, "")}/${s}`;
+    const qIdx = s.indexOf("?");
+    const pathPart = qIdx >= 0 ? s.slice(0, qIdx) : s;
+    const queryPart = qIdx >= 0 ? s.slice(qIdx) : "";
+    const encoded = pathPart
+      .split("/")
+      .map((seg) => {
+        try { return encodeURIComponent(decodeURIComponent(seg)); }
+        catch { return encodeURIComponent(seg); }
+      })
+      .join("/");
+    return encoded + queryPart;
+  }
+
+  function splitImgExt(url) {
+    const qIdx = url.indexOf("?");
+    const clean = qIdx >= 0 ? url.slice(0, qIdx) : url;
+    const query = qIdx >= 0 ? url.slice(qIdx) : "";
+    const m = clean.match(/^(.*?)(\.[a-zA-Z0-9]{2,5})$/);
+    if (m && IMG_EXTS.some((e) => e.toLowerCase() === m[2].toLowerCase())) {
+      return { base: m[1], ext: m[2], query };
+    }
+    return { base: clean, ext: "", query };
+  }
+
+  function buildImgCandidates(raw, defaultDir = "") {
+    const cacheKey = `${defaultDir}::${raw}`;
+    if (resolvedImgCache.has(cacheKey)) return [resolvedImgCache.get(cacheKey)];
+    const norm = normalizeImgPath(raw, defaultDir);
+    if (!norm) return [];
+    if (/^(https?:|data:|blob:)/i.test(norm)) return [norm];
+    const { base, ext, query } = splitImgExt(norm);
+    const list = [];
+    if (ext) list.push(`${base}${ext}${query}`);
+    for (const e of IMG_EXTS) {
+      const cand = `${base}${e}${query}`;
+      if (!list.includes(cand)) list.push(cand);
+    }
+    return list;
+  }
+
+  function setSmartImg(img, raw, defaultDir = "", fallbackLogo = false) {
+    if (!img) return;
+    const cacheKey = `${defaultDir}::${raw}`;
+    const cands = buildImgCandidates(raw, defaultDir);
+    if (!cands.length) {
+      if (fallbackLogo && raw !== S.logo) setSmartImg(img, S.logo, "assets", false);
+      return;
+    }
+    const token = (img._smartToken = (img._smartToken || 0) + 1);
+    let idx = 0;
+
+    img.onload = () => {
+      if (img._smartToken !== token) return;
+      resolvedImgCache.set(cacheKey, cands[idx]);
+    };
+    img.onerror = () => {
+      if (img._smartToken !== token) return;
+      idx++;
+      if (idx < cands.length) {
+        img.src = cands[idx];
+      } else if (fallbackLogo && raw !== S.logo) {
+        setSmartImg(img, S.logo, "assets", false);
+      }
+    };
+    img.src = cands[0];
+  }
+
+  function bindSmartImages() {
+    document.querySelectorAll("img[data-src]").forEach((img) => {
+      const raw = img.dataset.src;
+      if (img._boundRaw === raw) return;
+      img._boundRaw = raw;
+      setSmartImg(img, raw, img.dataset.dir || "", img.dataset.fallbackLogo === "1");
+    });
+    document.querySelectorAll("img:not([data-src]):not([data-logo])").forEach((img) => {
+      if (img._staticBound) return;
+      img._staticBound = true;
+      const orig = img.getAttribute("src");
+      if (!orig) return;
+      img.addEventListener("error", function onFirstErr() {
+        img.removeEventListener("error", onFirstErr);
+        setSmartImg(img, orig, "", false);
+      });
+    });
+  }
+
   // ===== 1. 共通SVG定義・緩やかな波演出の注入 =====
   function makePhotoWaveClip(nx, ny, ax, ay, ix, iy) {
     const x0 = ix, x1 = 1 - ix, y0 = iy, y1 = 1 - iy;
@@ -74,8 +173,8 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
     hd.appendChild(hw);
   }
 
-  // 共通：ロゴ反映
-  document.querySelectorAll("[data-logo]").forEach((i) => (i.src = S.logo));
+  // 共通：ロゴ反映（任意の画像拡張子に自動対応）
+  document.querySelectorAll("[data-logo]").forEach((i) => setSmartImg(i, S.logo, "assets", false));
 
   // HERO装飾（控えめな魔法陣・ラベル・落ち着いたマーキー帯）
   const hero = $(".hero");
@@ -183,7 +282,7 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
 
   function projectRow(p, idx, href) {
     return `<div class="project">
-      <img src="${esc(S.logo)}" alt="">
+      <img data-src="${esc(p.icon || S.logo)}" data-fallback-logo="1" alt="">
       <div class="info">
         <div class="title"><a href="${href}" style="color:inherit">${esc(p.name)}</a><span class="repo">${esc(p.repo)}</span></div>
         <div class="desc">${esc(p.description)}</div>
@@ -349,7 +448,7 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
             const msg = String(g.caption ?? g.message ?? "").trim();
             const altText = msg || `${author}の投稿画像`;
             return `<figure class="reveal d${i % 3}" data-i="${i}">
-              <div class="g-inner"><img src="${esc(g.src)}" alt="${esc(altText)}" loading="lazy"></div>
+              <div class="g-inner"><img data-src="${esc(g.src || g.file || g.image || "")}" data-dir="gallery" alt="${esc(altText)}" loading="lazy"></div>
               <figcaption class="g-meta">
                 <div class="g-head">
                   <span class="g-author"><small>投稿者</small>${esc(author)}</span>
@@ -396,7 +495,8 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
         const author = g.author || "—";
         const dateStr = fmtPostDate(g.createdAt || g.date);
         const msg = String(g.caption ?? g.message ?? "").trim();
-        li.src = g.src;
+        li._staticBound = true;
+        setSmartImg(li, g.src || g.file || g.image || "", "gallery", false);
         li.alt = msg || `${author}の投稿画像`;
         lAuthor.innerHTML = `<small>投稿者</small>${esc(author)}`;
         lDate.innerHTML = `<small>投稿日</small>${esc(dateStr)}`;
@@ -450,7 +550,7 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
     $("#sns").innerHTML = S.sns
       .map(
         (c, i) =>
-          `<div class="card creator reveal d${i % 3}"><img src="${esc(c.icon || S.logo)}" alt=""><div><b>${esc(c.name)}</b>${
+          `<div class="card creator reveal d${i % 3}"><img data-src="${esc(c.icon || S.logo)}" data-fallback-logo="1" alt=""><div><b>${esc(c.name)}</b>${
             c.note ? `<span class="tag">${esc(c.note)}</span>` : ""
           }<div class="sl">${(c.links || [])
             .map((l) => `<a class="chip" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || SNS[l.type] || SNS.other)}</a>`)
@@ -629,8 +729,9 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
   }
 
   observeAll();
+  bindSmartImages();
   bindWavyBoxes();
-  new MutationObserver(() => { observeAll(); bindWavyBoxes(); }).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { observeAll(); bindSmartImages(); bindWavyBoxes(); }).observe(document.body, { childList: true, subtree: true });
 
   if (!reduceMotion) {
     let last = 0;

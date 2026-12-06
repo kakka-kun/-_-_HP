@@ -89,10 +89,11 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
     return list;
   }
 
-  function setSmartImg(img, raw, defaultDir = "", fallbackLogo = false) {
+  function setSmartImg(img, raw, defaultDir = "", fallbackLogo = false, extraFallback = "") {
     if (!img) return;
     const cacheKey = `${defaultDir}::${raw}`;
     const cands = buildImgCandidates(raw, defaultDir);
+    if (extraFallback && !cands.includes(extraFallback)) cands.push(extraFallback);
     if (!cands.length) {
       if (fallbackLogo && raw !== S.logo) setSmartImg(img, S.logo, "assets", false);
       return;
@@ -121,7 +122,7 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
       const raw = img.dataset.src;
       if (img._boundRaw === raw) return;
       img._boundRaw = raw;
-      setSmartImg(img, raw, img.dataset.dir || "", img.dataset.fallbackLogo === "1");
+      setSmartImg(img, raw, img.dataset.dir || "", img.dataset.fallbackLogo === "1", img.dataset.socialIcon || "");
     });
     document.querySelectorAll("img:not([data-src]):not([data-logo])").forEach((img) => {
       if (img._staticBound) return;
@@ -546,16 +547,31 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
     github: "GitHub",
     other: "Link"
   };
+  // YouTube / X のURLからチャンネルアイコンを自動取得するURLを生成
+  function autoSocialIcon(links) {
+    for (const l of links || []) {
+      const u = String(l.url || "");
+      const ytHandle = u.match(/youtube\.com\/@([^/?#]+)/i);
+      if (ytHandle) return `https://unavatar.io/youtube/${ytHandle[1]}?fallback=false`;
+      const ytChan = u.match(/youtube\.com\/channel\/([^/?#]+)/i);
+      if (ytChan) return `https://unavatar.io/youtube/${ytChan[1]}?fallback=false`;
+      const xHandle = u.match(/(?:x|twitter)\.com\/([A-Za-z0-9_]{1,30})(?:[/?#]|$)/i);
+      if (xHandle) return `https://unavatar.io/x/${xHandle[1]}?fallback=false`;
+    }
+    return "";
+  }
+
   if (page === "sns") {
     $("#sns").innerHTML = S.sns
-      .map(
-        (c, i) =>
-          `<div class="card creator reveal d${i % 3}"><img data-src="${esc(c.icon || S.logo)}" data-fallback-logo="1" alt=""><div><b>${esc(c.name)}</b>${
-            c.note ? `<span class="tag">${esc(c.note)}</span>` : ""
-          }<div class="sl">${(c.links || [])
-            .map((l) => `<a class="chip" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || SNS[l.type] || SNS.other)}</a>`)
-            .join("")}</div></div></div>`
-      )
+      .map((c, i) => {
+        const socialIcon = autoSocialIcon(c.links);
+        const primaryIcon = c.icon || socialIcon || S.logo;
+        return `<div class="card creator reveal d${i % 3}"><img data-src="${esc(primaryIcon)}" data-social-icon="${esc(socialIcon)}" data-fallback-logo="1" referrerpolicy="no-referrer" alt="${esc(c.name)}"><div><b>${esc(c.name)}</b>${
+          c.note ? `<span class="tag">${esc(c.note)}</span>` : ""
+        }<div class="sl">${(c.links || [])
+          .map((l) => `<a class="chip" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || SNS[l.type] || SNS.other)}</a>`)
+          .join("")}</div></div></div>`;
+      })
       .join("");
   }
 

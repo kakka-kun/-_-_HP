@@ -15,15 +15,22 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
 
 (async () => {
   const S = window.SITE;
-  try {
-    Object.assign(S, await (await fetch("data/github.json")).json());
-    S.sns = (await (await fetch("data/sns.json")).json()).members;
-  } catch (e) {
-    console.warn("json load failed");
-    S.mods = S.mods || [];
-    S.clientMods = S.clientMods || [];
-    S.sns = S.sns || [];
+  const [ghRes, snsRes, galRes] = await Promise.allSettled([
+    fetch("data/github.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw r; return r.json(); }),
+    fetch("data/sns.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw r; return r.json(); }),
+    fetch("gallery/gallery.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw r; return r.json(); })
+  ]);
+  if (ghRes.status === "fulfilled") Object.assign(S, ghRes.value);
+  S.mods = S.mods || [];
+  S.clientMods = S.clientMods || [];
+  S.sns = snsRes.status === "fulfilled" ? snsRes.value.members || [] : [];
+  if (galRes.status === "fulfilled") {
+    const raw = Array.isArray(galRes.value) ? galRes.value : galRes.value.items || [];
+    if (raw.length) {
+      S.gallery = raw.slice().sort((a, b) => (Date.parse(b.createdAt || 0) || 0) - (Date.parse(a.createdAt || 0) || 0));
+    }
   }
+  S.gallery = S.gallery || [];
 
   const $ = (s) => document.querySelector(s);
   const esc = (t) =>
@@ -287,21 +294,141 @@ document.addEventListener("dragstart", (e) => e.target.tagName === "IMG" && e.pr
     setInterval(tick, 1000);
   }
 
-  // ギャラリー
-  if (page === "gallery" || page === "home") {
-    $("#gallery").innerHTML = S.gallery
-      .map(
-        (g, i) =>
-          `<figure class="reveal d${i % 3}" data-i="${i}"><div class="g-inner"><img src="${esc(g.src)}" alt="${esc(g.caption)}" loading="lazy"><figcaption>${esc(g.caption)}</figcaption></div></figure>`
-      )
-      .join("");
-    const lb = $("#lb"), li = lb.querySelector("img");
-    $("#gallery").addEventListener("click", (e) => {
-      const f = e.target.closest("figure");
-      if (f) { li.src = S.gallery[f.dataset.i].src; lb.classList.add("on"); }
+  // ギャラリー（gallery/gallery.json：投稿者・投稿日・メッセージ表示）
+  const fmtPostDate = (iso) => {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return String(iso);
+    return d.toLocaleDateString("ja-JP", {
+      timeZone: "Asia/Tokyo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
     });
-    lb.addEventListener("click", () => lb.classList.remove("on"));
-    addEventListener("keydown", (e) => e.key === "Escape" && lb.classList.remove("on"));
+  };
+
+  if (page === "gallery" || page === "home") {
+    const galEl = $("#gallery");
+    const list = page === "home" ? S.gallery.slice(0, 6) : S.gallery;
+
+    // ギャラリーページでは投稿者フィルターを自動生成
+    if (page === "gallery" && list.length) {
+      const counts = new Map();
+      list.forEach((g) => {
+        const a = g.author || "不明";
+        counts.set(a, (counts.get(a) || 0) + 1);
+      });
+      if (counts.size > 1) {
+        const bar = document.createElement("div");
+        bar.className = "gallery-filter reveal";
+        bar.innerHTML =
+          `<button class="g-tab active" type="button" data-author="all">すべて (${list.length})</button>` +
+          Array.from(counts.entries())
+            .map(([a, n]) => `<button class="g-tab" type="button" data-author="${esc(a)}">${esc(a)} (${n})</button>`)
+            .join("");
+        galEl.parentNode.insertBefore(bar, galEl);
+        bar.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-author]");
+          if (!btn) return;
+          bar.querySelectorAll(".g-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.dataset.author;
+          galEl.querySelectorAll("figure").forEach((fig) => {
+            const item = list[fig.dataset.i];
+            fig.hidden = target !== "all" && (item.author || "不明") !== target;
+          });
+        });
+      }
+    }
+
+    galEl.innerHTML = list.length
+      ? list
+          .map((g, i) => {
+            const author = g.author || "—";
+            const dateStr = fmtPostDate(g.createdAt || g.date);
+            const msg = String(g.caption ?? g.message ?? "").trim();
+            const altText = msg || `${author}の投稿画像`;
+            return `<figure class="reveal d${i % 3}" data-i="${i}">
+              <div class="g-inner"><img src="${esc(g.src)}" alt="${esc(altText)}" loading="lazy"></div>
+              <figcaption class="g-meta">
+                <div class="g-head">
+                  <span class="g-author"><small>投稿者</small>${esc(author)}</span>
+                  <time class="g-date"><small>投稿日</small>${esc(dateStr)}</time>
+                </div>
+                <div class="g-msg${msg ? "" : " empty"}"><small>メッセージ</small><span>${msg ? esc(msg) : "なし"}</span></div>
+              </figcaption>
+            </figure>`;
+          })
+          .join("")
+      : '<p class="note">まだ投稿された画像はありません。</p>';
+
+    // ライトボックス（拡大画像＋投稿者・投稿日・メッセージ＋前後移動）
+    const lb = $("#lb");
+    if (lb) {
+      lb.innerHTML = `
+        <button class="lb-nav prev" type="button" aria-label="前の画像">‹</button>
+        <div class="lb-box">
+          <img alt="">
+          <div class="lb-meta">
+            <div class="g-head">
+              <span class="g-author"></span>
+              <time class="g-date"></time>
+            </div>
+            <div class="g-msg"></div>
+          </div>
+        </div>
+        <button class="lb-nav next" type="button" aria-label="次の画像">›</button>
+        <button class="lb-close" type="button" aria-label="閉じる">✕</button>`;
+
+      const li = lb.querySelector("img");
+      const lAuthor = lb.querySelector(".g-author");
+      const lDate = lb.querySelector(".g-date");
+      const lMsg = lb.querySelector(".g-msg");
+      let curIdx = 0;
+
+      const visibleIndices = () =>
+        Array.from(galEl.querySelectorAll("figure:not([hidden])")).map((f) => Number(f.dataset.i));
+
+      const showLb = (idx) => {
+        const g = list[idx];
+        if (!g) return;
+        curIdx = idx;
+        const author = g.author || "—";
+        const dateStr = fmtPostDate(g.createdAt || g.date);
+        const msg = String(g.caption ?? g.message ?? "").trim();
+        li.src = g.src;
+        li.alt = msg || `${author}の投稿画像`;
+        lAuthor.innerHTML = `<small>投稿者</small>${esc(author)}`;
+        lDate.innerHTML = `<small>投稿日</small>${esc(dateStr)}`;
+        lMsg.className = "g-msg" + (msg ? "" : " empty");
+        lMsg.innerHTML = `<small>メッセージ</small><span>${msg ? esc(msg) : "なし"}</span>`;
+        lb.classList.add("on");
+      };
+
+      const stepLb = (dir) => {
+        const vis = visibleIndices();
+        if (!vis.length) return;
+        const pos = vis.indexOf(curIdx);
+        const nextPos = pos === -1 ? 0 : (pos + dir + vis.length) % vis.length;
+        showLb(vis[nextPos]);
+      };
+
+      galEl.addEventListener("click", (e) => {
+        const f = e.target.closest("figure");
+        if (f) showLb(Number(f.dataset.i));
+      });
+      lb.addEventListener("click", (e) => {
+        if (e.target === lb || e.target.closest(".lb-close")) lb.classList.remove("on");
+      });
+      lb.querySelector(".prev").addEventListener("click", (e) => { e.stopPropagation(); stepLb(-1); });
+      lb.querySelector(".next").addEventListener("click", (e) => { e.stopPropagation(); stepLb(1); });
+      addEventListener("keydown", (e) => {
+        if (!lb.classList.contains("on")) return;
+        if (e.key === "Escape") lb.classList.remove("on");
+        if (e.key === "ArrowLeft") stepLb(-1);
+        if (e.key === "ArrowRight") stepLb(1);
+      });
+    }
   }
 
   // 参加者SNS（3色パレット内で統一）

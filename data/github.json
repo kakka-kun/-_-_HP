@@ -1,0 +1,37 @@
+{
+  "modpack": {
+    "name": "マイクラ交流会 MODPACK",
+    "repo": "OWNER/MODPACK_REPO",
+    "description": "交流会に参加するために必要なMODをまとめたパックです。",
+    "loader": "Fabric",
+    "assetPriority": [
+      ".mrpack",
+      ".zip",
+      ".jar"
+    ]
+  },
+  "mods": [
+    {
+      "name": "オリジナル企画MOD",
+      "repo": "OWNER/MOD_REPO",
+      "description": "交流会オリジナル企画用のMODです。",
+      "loader": "Fabric",
+      "assetPriority": [
+        ".jar",
+        ".zip"
+      ]
+    }
+  ],
+  "clientMods": [
+    {
+      "name": "企画ビジュアルMOD",
+      "repo": "OWNER/CLIENT_MOD_REPO",
+      "description": "交流会の見た目・演出を追加するクライアント用MODです。",
+      "loader": "Fabric",
+      "assetPriority": [
+        ".jar",
+        ".zip"
+      ]
+    }
+  ]
+}
